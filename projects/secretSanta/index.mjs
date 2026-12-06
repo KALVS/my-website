@@ -10,6 +10,74 @@ const REGION = process.env.REGION
 // Create SNS service object.
 const snsClient = new SNSClient({ region: REGION })
 
+// The API route is public: every request must prove a matching, unused
+// Stripe payment before any SMS is sent.
+const STRIPE_SKEY = process.env.STRIPE_SKEY
+const PRICE_PER_PARTICIPANT = 100 // cents, must match createPaymentIntent
+const MIN_PARTICIPANTS = 1
+const MAX_PARTICIPANTS = 50
+const MAX_NAME_LENGTH = 50
+const AU_MOBILE = /^04\d{8}$/
+
+const jsonResponse = (statusCode, body) => ({
+  statusCode,
+  headers: {
+    'Content-Type': 'application/json',
+    'Access-Control-Allow-Origin': '*'
+  },
+  body: JSON.stringify(body)
+})
+
+const isValidParticipants = (participants) =>
+  Array.isArray(participants) &&
+  participants.length >= MIN_PARTICIPANTS &&
+  participants.length <= MAX_PARTICIPANTS &&
+  participants.every(
+    (p) =>
+      p &&
+      typeof p.name === 'string' &&
+      p.name.trim().length > 0 &&
+      p.name.length <= MAX_NAME_LENGTH &&
+      typeof p.number === 'string' &&
+      AU_MOBILE.test(p.number)
+  )
+
+const stripeRequest = async (path, form) => {
+  const res = await fetch(`https://api.stripe.com/v1/${path}`, {
+    method: form ? 'POST' : 'GET',
+    headers: {
+      Authorization: `Bearer ${STRIPE_SKEY}`,
+      ...(form && { 'Content-Type': 'application/x-www-form-urlencoded' })
+    },
+    body: form ? new URLSearchParams(form).toString() : undefined
+  })
+  if (!res.ok) {
+    throw new Error(`Stripe request failed with status ${res.status}`)
+  }
+  return res.json()
+}
+
+// Checks the PaymentIntent succeeded, paid for exactly this many participants,
+// and has not been used before; then marks it used.
+const claimPayment = async (paymentIntentId, participantCount) => {
+  if (typeof paymentIntentId !== 'string' || !/^pi_[A-Za-z0-9]+$/.test(paymentIntentId)) {
+    return false
+  }
+  const intent = await stripeRequest(`payment_intents/${paymentIntentId}`)
+  if (
+    intent.status !== 'succeeded' ||
+    intent.currency !== 'aud' ||
+    intent.amount !== participantCount * PRICE_PER_PARTICIPANT ||
+    intent.metadata?.sms_sent === 'true'
+  ) {
+    return false
+  }
+  await stripeRequest(`payment_intents/${paymentIntentId}`, {
+    'metadata[sms_sent]': 'true'
+  })
+  return true
+}
+
 const generateSecretSantaPairs = (participants) => {
   const shuffledParticipants = shuffleArray(participants)
 
@@ -45,9 +113,20 @@ const generateMessages = (secretSantaPairs) => {
 }
 
 export const handler = async (event) => {
-  console.log(event.participants)
+  const { participants, paymentIntentId } = event
 
-  const participants = event.participants
+  if (!isValidParticipants(participants)) {
+    return jsonResponse(400, { success: false, error: 'Invalid participants' })
+  }
+
+  try {
+    if (!(await claimPayment(paymentIntentId, participants.length))) {
+      return jsonResponse(402, { success: false, error: 'Payment not valid' })
+    }
+  } catch (error) {
+    console.log('Error verifying payment:', error)
+    return jsonResponse(500, { success: false, error: 'Could not verify payment' })
+  }
 
   const secretSantaPairs = generateSecretSantaPairs(participants)
 
@@ -67,26 +146,10 @@ export const handler = async (event) => {
       console.log('SMS sent successfully:', data)
     }
 
-    const response = {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      body: JSON.stringify({ success: true })
-    }
-    return response
+    return jsonResponse(200, { success: true })
   } catch (error) {
     console.log('Error sending SMS:', error)
 
-    const response = {
-      statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-        'Access-Control-Allow-Origin': '*'
-      },
-      body: JSON.stringify({ success: false, error: error.message })
-    }
-    return response
+    return jsonResponse(500, { success: false, error: error.message })
   }
 }

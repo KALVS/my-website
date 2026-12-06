@@ -111,14 +111,13 @@
 </template>
 
 <script lang="ts">
-import crypto from 'crypto'
-import { sign } from 'aws4'
 import Vue from 'vue'
 // eslint-disable-next-line import/default
 import $axios from '@nuxtjs/axios'
 import { ParticipantType } from '../../contants/types'
 import Alert from './alert.vue'
 import { secretSanta } from '~/contants/copy'
+import { CREATE_PAYMENT_INTENT_URL } from '~/contants/api'
 import Index from '@/components/stripe/index.vue'
 
 export default Vue.extend({
@@ -143,11 +142,6 @@ export default Vue.extend({
     }
   },
   methods: {
-    calculateHash(data) {
-      const hash = crypto.createHash('sha256')
-      hash.update(JSON.stringify(data))
-      return hash.digest('hex')
-    },
     handleClose() {
       // Perform any actions you need when the component is closed
       // For example, hide the component or reset some data
@@ -202,36 +196,8 @@ export default Vue.extend({
       this.createPaymentIntent()
     },
     createPaymentIntent() {
-      const accessKey = process.env.AWS_ACCESS_KEY
-      const secretKey = process.env.AWS_SECRET_KEY
-      const region = 'ap-southeast-2'
-
-      const request = {
-        host: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com',
-        method: 'POST',
-        path: '/secretSanta/createPaymentIntent',
-        service: 'execute-api',
-        url: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com/secretSanta/createPaymentIntent',
-        body: { quantity: this.quantity },
-        data: { quantity: this.quantity },
-        region,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Amz-Content-Sha256': this.calculateHash({
-            quantity: this.quantity
-          })
-        }
-      }
-
-      const signedRequest = sign(request as any, {
-        accessKeyId: accessKey,
-        secretAccessKey: secretKey
-      })
-      if (signedRequest.headers) {
-        delete signedRequest.headers.Host
-        delete signedRequest.headers['Content-Length']
-      }
-      this.$axios(signedRequest as any)
+      this.$axios
+        .post(CREATE_PAYMENT_INTENT_URL, { quantity: this.quantity })
         .then((response) => {
           const resp = JSON.parse(response.data.body)
           this.clientSecret = resp.clientSecret
