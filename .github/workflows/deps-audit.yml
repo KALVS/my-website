@@ -46,7 +46,8 @@ jobs:
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Pro/Max subscription token from `claude setup-token` (counts against your plan limits).
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           # Read-only token (job permissions above) instead of the Claude app's.
           github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
