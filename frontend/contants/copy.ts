@@ -44,7 +44,7 @@ export const home = {
     email: 'alexholmsoftware@gmail.com'
   },
   pictureAlt: 'A picture of Alex'
-};
+}
 
 export const windowControls = {
   close: 'Close',
@@ -52,7 +52,7 @@ export const windowControls = {
   maximize: 'Maximize',
   restore: 'Restore',
   okay: 'OK'
-};
+}
 
 // Window titles reuse the button labels from `home` so a window is always
 // named the same as the button that opened it.
@@ -63,7 +63,7 @@ export const summary = {
     'He is known for adapting quickly to unfamiliar environments, taking ownership of technical problems and helping teams move work forward. He is comfortable working independently, establishing implementation approaches, and collaborating with engineers, designers and stakeholders to deliver practical outcomes.',
     'He is interested in technical leadership that combines hands-on engineering, engineering guidance and delivery ownership.'
   ]
-};
+}
 
 export const technology = {
   title: home.links.technology,
@@ -78,21 +78,12 @@ export const technology = {
         { name: 'TypeScript', where: 'Australia Post, iNSPIRETEK, LitePages' },
         { name: 'JavaScript', where: 'Every role since 2019' },
         { name: 'Python', where: 'OpenCV projects, scripting for pwn.college' },
-        {
-          name: 'Java',
-          where: 'Australia Post (Spring Boot), iNSPIRETEK backend'
-        },
+        { name: 'Java', where: 'Australia Post (Spring Boot), iNSPIRETEK backend' },
         { name: 'React', where: 'Australia Post: MyPost dashboard, Shiperoo' },
         { name: 'Next.js', where: 'Australia Post' },
         { name: 'Angular', where: 'Australia Post, iNSPIRETEK' },
-        {
-          name: 'Vue.js / Nuxt.js',
-          where: 'LitePages, Pizza Roulette, this website'
-        },
-        {
-          name: 'Ionic / Capacitor',
-          where: 'iNSPIRETEK apps, Shiperoo handheld app'
-        },
+        { name: 'Vue.js / Nuxt.js', where: 'LitePages, Pizza Roulette, this website' },
+        { name: 'Ionic / Capacitor', where: 'iNSPIRETEK apps, Shiperoo handheld app' },
         { name: 'Material UI', where: 'iNSPIRETEK' },
         { name: 'HTML, CSS, SCSS', where: 'Every frontend role' }
       ]
@@ -102,18 +93,9 @@ export const technology = {
       rows: [
         { name: 'Node.js / Express', where: 'LitePages, Pizza Roulette' },
         { name: 'Spring Boot', where: 'Australia Post' },
-        {
-          name: 'REST APIs and microservices',
-          where: 'Australia Post, iNSPIRETEK'
-        },
-        {
-          name: 'Serverless (AWS Lambda)',
-          where: 'Australia Post support automation, this website'
-        },
-        {
-          name: 'AWS S3, EC2, ECS, SQS, KMS',
-          where: 'Australia Post, including the AWS tenant migration'
-        },
+        { name: 'REST APIs and microservices', where: 'Australia Post, iNSPIRETEK' },
+        { name: 'Serverless (AWS Lambda)', where: 'Australia Post support automation, this website' },
+        { name: 'AWS S3, EC2, ECS, SQS, KMS', where: 'Australia Post, including the AWS tenant migration' },
         { name: 'AWS RDS and FIS', where: 'Australia Post' },
         { name: 'AWS Fargate', where: 'iNSPIRETEK backend' }
       ]
@@ -122,40 +104,22 @@ export const technology = {
       label: 'Practices and Tooling',
       rows: [
         { name: 'Cypress', where: 'Australia Post, day to day' },
-        {
-          name: 'Playwright',
-          where: 'Australia Post: migrating tests from Cypress and Selenium'
-        },
+        { name: 'Playwright', where: 'Australia Post: migrating tests from Cypress and Selenium' },
         { name: 'Selenium', where: 'Australia Post legacy tests' },
         { name: 'Jest, Vite, Postman', where: 'Australia Post' },
         { name: 'GitLab CI/CD', where: 'Australia Post' },
-        {
-          name: 'GitHub Actions',
-          where: 'Personal projects, including this website'
-        },
+        { name: 'GitHub Actions', where: 'Personal projects, including this website' },
         { name: 'CircleCI', where: 'LitePages' },
-        {
-          name: 'Technical design and architecture',
-          where: 'Shiperoo frontend, LitePages'
-        },
-        {
-          name: 'Component libraries and micro-frontends',
-          where: 'Australia Post'
-        },
+        { name: 'Technical design and architecture', where: 'Shiperoo frontend, LitePages' },
+        { name: 'Component libraries and micro-frontends', where: 'Australia Post' },
         { name: 'Accessibility (WCAG 2.2 AA)', where: 'Australia Post audits' },
-        {
-          name: 'Code reviews and mentoring',
-          where: 'Australia Post, LitePages interns'
-        },
+        { name: 'Code reviews and mentoring', where: 'Australia Post, LitePages interns' },
         { name: 'Production incident management', where: 'Australia Post' },
-        {
-          name: 'Security engineering',
-          where: 'AWS tenant migration, this website, pwn.college'
-        }
+        { name: 'Security engineering', where: 'AWS tenant migration, this website, pwn.college' }
       ]
     }
   ]
-};
+}
 
 export const experience = {
   title: home.links.experience,
@@ -206,8 +170,7 @@ export const experience = {
           ]
         }
       ],
-      projects:
-        'MyPost Consumer, Shiperoo, Future Web, Out of Home, Services++, Post+, Western Union, MPC Dashboard, PO Box renewal'
+      projects: 'MyPost Consumer, Shiperoo, Future Web, Out of Home, Services++, Post+, Western Union, MPC Dashboard, PO Box renewal'
     },
     {
       heading: 'iNSPIRETEK',
@@ -217,15 +180,9 @@ export const experience = {
       groups: [
         {
           items: [
-            {
-              text: 'Developed and maintained features across responsive mobile applications and progressive web apps'
-            },
-            {
-              text: 'Worked with product and engineering colleagues to turn requirements into working software'
-            },
-            {
-              text: 'Built frontend features with Angular, Ionic, Capacitor and TypeScript, alongside a backend running on AWS Fargate and Java'
-            }
+            { text: 'Developed and maintained features across responsive mobile applications and progressive web apps' },
+            { text: 'Worked with product and engineering colleagues to turn requirements into working software' },
+            { text: 'Built frontend features with Angular, Ionic, Capacitor and TypeScript, alongside a backend running on AWS Fargate and Java' }
           ]
         }
       ],
@@ -239,18 +196,10 @@ export const experience = {
       groups: [
         {
           items: [
-            {
-              text: 'Sole developer, owning the technical direction, technology stack and application architecture'
-            },
-            {
-              text: 'Owned frontend and backend development, infrastructure, deployment and ongoing maintenance'
-            },
-            {
-              text: 'Launched it as a commercial subscription product and supported paying customers after launch'
-            },
-            {
-              text: 'Mentored three university interns with practical development guidance and support'
-            }
+            { text: 'Sole developer, owning the technical direction, technology stack and application architecture' },
+            { text: 'Owned frontend and backend development, infrastructure, deployment and ongoing maintenance' },
+            { text: 'Launched it as a commercial subscription product and supported paying customers after launch' },
+            { text: 'Mentored three university interns with practical development guidance and support' }
           ]
         }
       ],
@@ -269,14 +218,13 @@ export const experience = {
       text: 'StartMIT is a two-and-a-half week course where students hear from leaders in innovation, participate in activities to refine their projects, and attend events with alumni and other leaders in the MIT entrepreneurial ecosystem.'
     }
   ]
-};
+}
 
 export const education = {
   title: home.links.education,
   content: [
     {
-      heading:
-        'Bachelor of Information Technology (Computer Science), Queensland University of Technology',
+      heading: 'Bachelor of Information Technology (Computer Science), Queensland University of Technology',
       duration: 'February 2017 – November 2020',
       text: 'During his time at QUT, Alex immersed himself in the Computer Science & Entrepreneurship ecosystems. This exposed him to running student clubs, working with startups and taking part in university programs, including the two hackathons below.'
     },
@@ -289,7 +237,7 @@ export const education = {
       text: 'Alex and his team designed a tool that improved access to justice for unfair dismissal claims.'
     }
   ]
-};
+}
 
 export const cyberSecurity = {
   title: home.links.cyberSecurity,
@@ -307,7 +255,7 @@ export const cyberSecurity = {
       text: 'Alex set up an AI harness that keeps this website patched. Dependabot proposes grouped updates every week, and CodeQL, gitleaks and a dependency review block risky changes. A build check fails if a secret ever ends up in the site bundle. Each month a scheduled Claude Code job audits the dependencies, applies safe fixes, checks that lint and build still pass, and opens a draft pull request. It runs with read-only access and no production credentials, and nothing merges without his review.'
     }
   ]
-};
+}
 
 export const extracurricular = {
   title: home.links.extracurricular,
@@ -321,11 +269,11 @@ export const extracurricular = {
       text: "White Hats is QUT's cyber security student club. Alex helped found it in late 2018 and sat on its general committee. Its weekly presentations from industry experts and student researchers regularly drew around 100 guests."
     }
   ]
-};
+}
 
 export const stripe = {
   submitButton: 'Pay Now'
-};
+}
 
 export const secretSanta = {
   titleBarText: home.fun.secretSanta,
@@ -341,10 +289,10 @@ export const secretSanta = {
     addButton: 'Add Participant',
     submitButton: 'Submit'
   }
-};
+}
 
 export const alert = {
   title: 'Alert',
   closeAriaLabel: 'Close',
   okay: 'Okay'
-};
+}
