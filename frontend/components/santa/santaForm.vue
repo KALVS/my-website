@@ -71,13 +71,13 @@
           <input
             id="number"
             v-model="participant.number"
-            aria-describedby="toolTip"
+            aria-describedby="numberTooltipId"
             type="text"
+            inputmode="tel"
+            autocomplete="tel"
             name="number"
             class="form-input"
             :disabled="checkoutStarted"
-            pattern="04[0-9]{8}"
-            inputmode="numeric"
             required
             @keydown.enter="validateAndAddParticipant()"
             @keydown="hideNumberTooltip"
@@ -147,6 +147,16 @@ const MAX_NAME_LENGTH = 50
 // dollars; must match the 100 cents per participant in both Lambdas
 const PRICE_PER_PARTICIPANT = 1
 
+// accept the ways people write Australian mobiles ("0412 345 678",
+// "+61 412 345 678", "(0412) 345-678") and store them as 0412345678
+function normaliseMobile(input: string): string {
+  const digits = input.replace(/[\s\-().]/g, '')
+  if (/^\+?614\d{8}$/.test(digits)) {
+    return `0${digits.replace(/^\+?61/, '')}`
+  }
+  return digits
+}
+
 export default Vue.extend({
   name: 'SecretSanta',
   components: {
@@ -201,12 +211,10 @@ export default Vue.extend({
         return
       }
       const name = this.participant.name.trim()
+      const number = normaliseMobile(this.participant.number)
       if (name !== '' && name.length <= MAX_NAME_LENGTH) {
-        if (/^04\d{8}$/.test(this.participant.number)) {
-          this.participants.push({
-            name,
-            number: this.participant.number
-          })
+        if (/^04\d{8}$/.test(number)) {
+          this.participants.push({ name, number })
           this.participant = { name: '', number: '' }
           this.updateQuanity()
           this.nameTooltipHidden = true
@@ -271,6 +279,13 @@ export default Vue.extend({
 </script>
 
 <style scoped>
+/* show validation balloons in the flow, under their field, so they don't
+   cover the buttons below */
+.form-group [role='tooltip'][id] {
+  position: relative;
+  margin: 12px 0 8px;
+}
+
 .price {
   margin-top: -8px;
   color: #555;
