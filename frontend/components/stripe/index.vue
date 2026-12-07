@@ -19,10 +19,6 @@
         {{ stripeCopy.submitButton }}
       </button>
     </form>
-
-    <div v-if="showAlert">
-      <Alert :alert="{ alertMessage: alertMessage }" @close="handleClose" />
-    </div>
   </div>
 </template>
 
@@ -36,15 +32,11 @@ import {
   StripeElements,
   StripeElementsOptionsClientSecret
 } from '@stripe/stripe-js'
-import Alert from '../santa/alert.vue'
 import { stripe as stripeCopy } from '~/contants/copy'
 import { SECRET_SANTA_URL } from '~/contants/api'
 
 export default Vue.extend({
   name: 'StripeComponent',
-  components: {
-    Alert
-  },
   props: {
     clientSecret: {
       type: String,
@@ -64,8 +56,6 @@ export default Vue.extend({
         paymentElement: null as unknown as StripeElements,
         elements: null as unknown as StripeElements
       },
-      showAlert: false,
-      alertMessage: '' as string,
       cardError: '' as string,
       // a second click while a payment is in flight could charge twice
       paying: false as boolean,
@@ -81,10 +71,6 @@ export default Vue.extend({
     this.mountElement()
   },
   methods: {
-    handleClose() {
-      this.showAlert = false
-      location.reload()
-    },
     mountElement() {
       if (this.stripe) {
         const options: StripeElementsOptionsClientSecret = {
@@ -141,13 +127,11 @@ export default Vue.extend({
                 if (response.data.statusCode !== 200) {
                   throw new Error(response.data.body)
                 }
-                this.alertMessage =
-                  'Success! You should be receiving your text messages shortly!'
-                this.showAlert = true
+                // the form shows the result and resets itself
+                this.$emit('sent')
               })
               .catch((_error) => {
-                this.alertMessage = 'Oh no! Something went wrong!'
-                this.showAlert = true
+                this.$emit('send-failed')
               })
           }
         })

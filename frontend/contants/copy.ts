@@ -298,6 +298,10 @@ export const secretSanta = {
     perParticipant: '$1 AUD per participant, paid once by the organiser.',
     total: 'Total:'
   },
+  results: {
+    sent: 'Success! Everyone should receive their text message shortly.',
+    failed: 'Oh no! Something went wrong sending the text messages.'
+  },
   errors: {
     tooFewParticipants:
       'Secret Santa needs at least 3 participants, so nobody draws themselves or can guess who has them.'

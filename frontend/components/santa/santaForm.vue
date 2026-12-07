@@ -114,6 +114,8 @@
           :quantity="quantity"
           :client-secret="clientSecret"
           :participants="participants"
+          @sent="onSent"
+          @send-failed="onSendFailed"
         />
       </div>
     </form>
@@ -189,9 +191,20 @@ export default Vue.extend({
   },
   methods: {
     handleClose() {
-      // Perform any actions you need when the component is closed
-      // For example, hide the component or reset some data
       this.showAlert = false
+    },
+    // start a fresh draw in place, rather than reloading the whole site
+    onSent() {
+      this.alertMessage = secretSanta.results.sent
+      this.showAlert = true
+      this.participants = []
+      this.participant = { name: '', number: '' }
+      this.clientSecret = ''
+      this.updateQuanity()
+    },
+    onSendFailed() {
+      this.alertMessage = secretSanta.results.failed
+      this.showAlert = true
     },
     hideNameTooltip() {
       this.nameTooltipHidden = true
