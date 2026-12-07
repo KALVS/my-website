@@ -61,7 +61,7 @@
           @keydown="hideNameTooltip"
         />
         <div id="nameTooltipId" role="tooltip" :hidden="nameTooltipHidden">
-          {{ secretSanta.secretSantaForm.invalidName }}
+          {{ nameError }}
         </div>
 
         <label :for="'number'" class="form-label">{{
@@ -87,7 +87,7 @@
             role="tooltip"
             :hidden="numberTooltipHidden"
           >
-            {{ secretSanta.secretSantaForm.invalidPhone }}
+            {{ numberError }}
           </div>
         </div>
       </div>
@@ -176,6 +176,8 @@ export default Vue.extend({
       participants: [] as ParticipantType[],
       nameTooltipHidden: true as boolean,
       numberTooltipHidden: true as boolean,
+      nameError: secretSanta.secretSantaForm.invalidName,
+      numberError: secretSanta.secretSantaForm.invalidPhone,
       clientSecret: '',
       submitting: false as boolean,
       maxNameLength: MAX_NAME_LENGTH
@@ -212,8 +214,17 @@ export default Vue.extend({
       }
       const name = this.participant.name.trim()
       const number = normaliseMobile(this.participant.number)
-      if (name !== '' && name.length <= MAX_NAME_LENGTH) {
-        if (/^04\d{8}$/.test(number)) {
+      const form = secretSanta.secretSantaForm
+      // the SMS only names the recipient, so two people with the same name
+      // would be ambiguous, and one phone would get two assignments
+      const nameTaken = this.participants.some(
+        p => p.name.toLowerCase() === name.toLowerCase()
+      )
+      const numberTaken = this.participants.some(p => p.number === number)
+      this.nameError = nameTaken ? form.duplicateName : form.invalidName
+      this.numberError = numberTaken ? form.duplicateNumber : form.invalidPhone
+      if (name !== '' && name.length <= MAX_NAME_LENGTH && !nameTaken) {
+        if (/^04\d{8}$/.test(number) && !numberTaken) {
           this.participants.push({ name, number })
           this.participant = { name: '', number: '' }
           this.updateQuanity()

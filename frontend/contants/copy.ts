@@ -287,6 +287,9 @@ export const secretSanta = {
     phoneLabem: 'Mobile Number:',
     invalidName: 'Invalid name.',
     invalidPhone: 'Enter an Australian mobile number, e.g. 0412345678.',
+    duplicateName:
+      'That name is already on the list. Add a surname or initial so people can tell them apart.',
+    duplicateNumber: 'That number is already on the list.',
     addButton: 'Add Participant',
     submitButton: 'Submit',
     editButton: 'Edit participants'
