@@ -20,9 +20,6 @@
 </template>
 
 <script lang="ts">
-import crypto from 'crypto'
-import { sign } from 'aws4'
-
 import Vue from 'vue'
 
 // eslint-disable-next-line import/default
@@ -34,6 +31,7 @@ import {
 } from '@stripe/stripe-js'
 import Alert from '../santa/alert.vue'
 import { stripe } from '~/contants/copy'
+import { SECRET_SANTA_URL } from '~/contants/api'
 
 export default Vue.extend({
   name: 'StripeComponent',
@@ -72,11 +70,6 @@ export default Vue.extend({
     this.mountElement()
   },
   methods: {
-    calculateHash(data) {
-      const hash = crypto.createHash('sha256')
-      hash.update(JSON.stringify(data))
-      return hash.digest('hex')
-    },
     handleClose() {
       this.showAlert = false
       location.reload()
@@ -116,42 +109,17 @@ export default Vue.extend({
           } else if (result.paymentIntent.status === 'succeeded') {
             // Show a success message to your customer
 
-            const accessKey = process.env.AWS_ACCESS_KEY
-            const secretKey = process.env.AWS_SECRET_KEY
-            const region = 'ap-southeast-2'
-
-            const request = {
-              host: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com',
-              method: 'POST',
-              path: '/secretSanta/secretSanta',
-              service: 'execute-api',
-              // url: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com/secretSanta/secretSanta',
-              body: {
-                participants: this.participants
-              },
-              data: { participants: this.participants },
-              region,
-              headers: {
-                'Content-Type': 'application/json',
-                'X-Amz-Content-Sha256': this.calculateHash({
-                  participants: this.participants
-                })
-              }
-            }
-
-            const signedRequest = sign(request as any, {
-              accessKeyId: accessKey,
-              secretAccessKey: secretKey
-              // region: region,
-              // service: 'execute-api',
-            })
-            if (signedRequest.headers) {
-              delete signedRequest.headers.Host
-              delete signedRequest.headers['Content-Length']
-            }
-
-            this.$axios(signedRequest as any)
-              .then((_response) => {
+            // The Lambda re-checks this PaymentIntent with Stripe before
+            // sending any SMS, so the request cannot be replayed for free.
+            this.$axios
+              .post(SECRET_SANTA_URL, {
+                participants: this.participants,
+                paymentIntentId: result.paymentIntent.id
+              })
+              .then((response) => {
+                if (response.data.statusCode !== 200) {
+                  throw new Error(response.data.body)
+                }
                 this.alertMessage =
                   'Success! You should be receiving your text messages shortly!'
                 this.showAlert = true

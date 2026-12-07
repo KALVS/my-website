@@ -10,8 +10,6 @@ if (!process.env.NUXT_ENV) {
 export default {
   ssr: false, // Set the mode to 'spa' for Single-Page Application
   env: {
-    AWS_ACCESS_KEY: process.env.AWS_ACCESS_KEY,
-    AWS_SECRET_KEY: process.env.AWS_SECRET_KEY,
     STRIPE_PKEY: process.env.STRIPE_PKEY
   },
   head: {

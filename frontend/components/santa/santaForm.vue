@@ -47,6 +47,7 @@
             type="text"
             name="name"
             class="form-input"
+            :maxlength="maxNameLength"
             required
             aria-describedby="nameTooltipId"
             @keydown.enter="validateAndAddParticipant()"
@@ -67,7 +68,7 @@
               type="text"
               name="number"
               class="form-input"
-              pattern="[0-9]{10}"
+              pattern="04[0-9]{8}"
               inputmode="numeric"
               required
               @keydown.enter="validateAndAddParticipant()"
@@ -111,15 +112,17 @@
 </template>
 
 <script lang="ts">
-import crypto from 'crypto'
-import { sign } from 'aws4'
 import Vue from 'vue'
 // eslint-disable-next-line import/default
 import $axios from '@nuxtjs/axios'
 import { ParticipantType } from '../../contants/types'
 import Alert from './alert.vue'
 import { secretSanta } from '~/contants/copy'
+import { CREATE_PAYMENT_INTENT_URL } from '~/contants/api'
 import Index from '@/components/stripe/index.vue'
+
+const MAX_PARTICIPANTS = 50
+const MAX_NAME_LENGTH = 50
 
 export default Vue.extend({
   name: 'SecretSanta',
@@ -139,15 +142,11 @@ export default Vue.extend({
       participants: [] as ParticipantType[],
       nameTooltipHidden: true as boolean,
       numberTooltipHidden: true as boolean,
-      clientSecret: ''
+      clientSecret: '',
+      maxNameLength: MAX_NAME_LENGTH
     }
   },
   methods: {
-    calculateHash(data) {
-      const hash = crypto.createHash('sha256')
-      hash.update(JSON.stringify(data))
-      return hash.digest('hex')
-    },
     handleClose() {
       // Perform any actions you need when the component is closed
       // For example, hide the component or reset some data
@@ -160,10 +159,18 @@ export default Vue.extend({
       this.numberTooltipHidden = true
     },
     validateAndAddParticipant() {
-      if (this.participant.name !== '') {
-        if (/^\d{10}$/.test(this.participant.number)) {
+      // Keep these rules in sync with projects/secretSanta/index.mjs, which
+      // rejects anything else after the customer has already paid.
+      if (this.participants.length >= MAX_PARTICIPANTS) {
+        this.alertMessage = `Secret Santa supports up to ${MAX_PARTICIPANTS} participants.`
+        this.showAlert = true
+        return
+      }
+      const name = this.participant.name.trim()
+      if (name !== '' && name.length <= MAX_NAME_LENGTH) {
+        if (/^04\d{8}$/.test(this.participant.number)) {
           this.participants.push({
-            name: this.participant.name,
+            name,
             number: this.participant.number
           })
           this.participant = { name: '', number: '' }
@@ -202,37 +209,12 @@ export default Vue.extend({
       this.createPaymentIntent()
     },
     createPaymentIntent() {
-      const accessKey = process.env.AWS_ACCESS_KEY
-      const secretKey = process.env.AWS_SECRET_KEY
-      const region = 'ap-southeast-2'
-
-      const request = {
-        host: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com',
-        method: 'POST',
-        path: '/secretSanta/createPaymentIntent',
-        service: 'execute-api',
-        url: 'https://6tcfaewsq8.execute-api.ap-southeast-2.amazonaws.com/secretSanta/createPaymentIntent',
-        body: { quantity: this.quantity },
-        data: { quantity: this.quantity },
-        region,
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Amz-Content-Sha256': this.calculateHash({
-            quantity: this.quantity
-          })
-        }
-      }
-
-      const signedRequest = sign(request as any, {
-        accessKeyId: accessKey,
-        secretAccessKey: secretKey
-      })
-      if (signedRequest.headers) {
-        delete signedRequest.headers.Host
-        delete signedRequest.headers['Content-Length']
-      }
-      this.$axios(signedRequest as any)
+      this.$axios
+        .post(CREATE_PAYMENT_INTENT_URL, { quantity: this.quantity })
         .then((response) => {
+          if (response.data.statusCode !== 200) {
+            throw new Error(response.data.body)
+          }
           const resp = JSON.parse(response.data.body)
           this.clientSecret = resp.clientSecret
           this.showCheckout = true
@@ -240,6 +222,8 @@ export default Vue.extend({
         .catch((error) => {
           // eslint-disable-next-line no-console
           console.log(error)
+          this.alertMessage = 'Oh no! We could not start the payment.'
+          this.showAlert = true
         })
     }
   }
