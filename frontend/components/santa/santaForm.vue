@@ -9,6 +9,12 @@
     @close="$emit('selectedradio', false)"
   >
     <h4>{{ secretSanta.secretSantaForm.title }}</h4>
+    <p class="price">
+      {{ secretSanta.price.perParticipant }}
+      <strong v-if="participants.length > 0">
+        {{ secretSanta.price.total }} {{ total }}
+      </strong>
+    </p>
     <p v-if="participants.length !== 0">
       {{ secretSanta.secretSantaForm.participants }}
     </p>
@@ -138,6 +144,8 @@ import Index from '@/components/stripe/index.vue'
 const MIN_PARTICIPANTS = 3
 const MAX_PARTICIPANTS = 50
 const MAX_NAME_LENGTH = 50
+// dollars; must match the 100 cents per participant in both Lambdas
+const PRICE_PER_PARTICIPANT = 1
 
 export default Vue.extend({
   name: 'SecretSanta',
@@ -164,6 +172,10 @@ export default Vue.extend({
     }
   },
   computed: {
+    total(): string {
+      const amount = this.participants.length * PRICE_PER_PARTICIPANT
+      return `$${amount.toFixed(2)} AUD`
+    },
     checkoutStarted(): boolean {
       return this.clientSecret !== ''
     }
@@ -259,6 +271,16 @@ export default Vue.extend({
 </script>
 
 <style scoped>
+.price {
+  margin-top: -8px;
+  color: #555;
+}
+
+.price strong {
+  color: #000;
+  margin-left: 6px;
+}
+
 h2 {
   font-size: 16px;
   margin-bottom: 20px;

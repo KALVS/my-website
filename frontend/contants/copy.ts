@@ -291,6 +291,10 @@ export const secretSanta = {
     submitButton: 'Submit',
     editButton: 'Edit participants'
   },
+  price: {
+    perParticipant: '$1 AUD per participant, paid once by the organiser.',
+    total: 'Total:'
+  },
   errors: {
     tooFewParticipants:
       'Secret Santa needs at least 3 participants, so nobody draws themselves or can guess who has them.'
