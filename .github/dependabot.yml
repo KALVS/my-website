@@ -1,0 +1,77 @@
+# Dependabot version updates. Security updates are separate: enable
+# "Dependabot alerts" and "Dependabot security updates" in the repo settings and
+# Dependabot opens a PR for every vulnerable dependency, using the same rules
+# (ignore lists, grouping) as below.
+#
+# Dependabot never merges anything. Its PRs run the lint + build jobs from
+# main.yml plus dependency-review, codeql and gitleaks; deploy jobs only run on
+# push to master, so a Dependabot PR can't reach production until a human
+# merges it.
+version: 2
+
+updates:
+  # Nuxt 2 SPA. Majors that would mean a Nuxt 3 / Vue 3 / ESLint 9 migration are
+  # ignored; those need a deliberate, hand-reviewed migration, not a bot bump.
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Australia/Sydney
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "deps(frontend)"
+    groups:
+      # One PR per week for all minor/patch bumps instead of one per package.
+      frontend-minor-patch:
+        update-types: [minor, patch]
+    ignore:
+      - dependency-name: nuxt
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@nuxt/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@nuxtjs/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: vue
+        update-types: ["version-update:semver-major"]
+      - dependency-name: eslint
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@typescript-eslint/*"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@stripe/stripe-js"
+        update-types: ["version-update:semver-major"]
+
+  # Stripe Lambda. Its node_modules is zipped and deployed as-is.
+  - package-ecosystem: npm
+    directory: /projects/createPaymentIntent
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Australia/Sydney
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "deps(lambda)"
+    ignore:
+      # A stripe major pins a new Stripe API version and can change response
+      # shapes; secretSanta verifies PaymentIntents too. Do those by hand.
+      - dependency-name: stripe
+        update-types: ["version-update:semver-major"]
+
+  # Pinned action versions in .github/workflows.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      timezone: Australia/Sydney
+    commit-message:
+      prefix: "deps(ci)"
+    groups:
+      github-actions:
+        patterns: ["*"]
+
+# projects/secretSanta has no package.json: it uses the @aws-sdk/client-sns that
+# ships with the Lambda runtime (LAMBDA_RUNTIME in main.yml). Dependabot can't
+# see that; the scheduled Claude audit (deps-audit.yml) checks the runtime.
