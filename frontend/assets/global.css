@@ -3,9 +3,15 @@
     background-color: transparent;
 }
 
-.window-body {
-    max-height: 600px;
-    overflow-y:scroll;
+/* The window caps the height; only the body scrolls, so there's one scrollbar */
+body .window {
+    display: flex;
+    flex-direction: column;
+}
+
+body .window > .window-body {
+    min-height: 0;
+    overflow-y: auto;
 }
 
 body .window {
