@@ -6,7 +6,9 @@
       </div>
 
       <!-- We'll put the error messages in this element -->
-      <div id="card-errors" role="alert" />
+      <div id="card-errors" role="alert" class="card-errors">
+        {{ cardError }}
+      </div>
 
       <button id="submit" class="pay-button" @click="handleSubmit($event)">
         {{ stripeCopy.submitButton }}
@@ -30,7 +32,7 @@ import {
   StripeElementsOptionsClientSecret
 } from '@stripe/stripe-js'
 import Alert from '../santa/alert.vue'
-import { stripe } from '~/contants/copy'
+import { stripe as stripeCopy } from '~/contants/copy'
 import { SECRET_SANTA_URL } from '~/contants/api'
 
 export default Vue.extend({
@@ -51,7 +53,7 @@ export default Vue.extend({
 
   data() {
     return {
-      stripeCopy: stripe,
+      stripeCopy,
       $stripe: typeof $stripe,
       stripe: {
         paymentElement: null as unknown as StripeElements,
@@ -59,6 +61,7 @@ export default Vue.extend({
       },
       showAlert: false,
       alertMessage: '' as string,
+      cardError: '' as string,
       options: {
         appearance: {
           theme: 'stripe'
@@ -86,10 +89,15 @@ export default Vue.extend({
           hidePostalCode: true
         })
         card.mount('#card-element')
+        // Stripe reports typos (bad number, past expiry) as the user types
+        card.on('change', (event) => {
+          this.cardError = event.error ? event.error.message : ''
+        })
       }
     },
     handleSubmit(e) {
       e.preventDefault()
+      this.cardError = ''
 
       const cardElement: StripeCardElement = this.stripe.elements.getElement(
         'card'
@@ -103,9 +111,9 @@ export default Vue.extend({
         })
         .then((result) => {
           if (result.error) {
-            // Show error to your customer (for example, insufficient funds)
-            // eslint-disable-next-line no-console
-            console.log(result.error.message)
+            // e.g. a declined card or insufficient funds
+            this.cardError =
+              result.error.message || stripeCopy.paymentFailed
           } else if (result.paymentIntent.status === 'succeeded') {
             // Show a success message to your customer
 
@@ -136,6 +144,12 @@ export default Vue.extend({
 </script>
 
 <style>
+.card-errors {
+  color: #c00;
+  margin-top: 6px;
+  min-height: 1em;
+}
+
 .pay-button {
   margin-block-start: 20px;
 }

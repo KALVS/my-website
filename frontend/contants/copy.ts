@@ -272,7 +272,8 @@ export const extracurricular = {
 }
 
 export const stripe = {
-  submitButton: 'Pay Now'
+  submitButton: 'Pay Now',
+  paymentFailed: 'The payment did not go through. Check your card details and try again.'
 }
 
 export const secretSanta = {
