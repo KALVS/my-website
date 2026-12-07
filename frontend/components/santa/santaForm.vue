@@ -47,6 +47,7 @@
             type="text"
             name="name"
             class="form-input"
+            :maxlength="maxNameLength"
             required
             aria-describedby="nameTooltipId"
             @keydown.enter="validateAndAddParticipant()"
@@ -67,7 +68,7 @@
               type="text"
               name="number"
               class="form-input"
-              pattern="[0-9]{10}"
+              pattern="04[0-9]{8}"
               inputmode="numeric"
               required
               @keydown.enter="validateAndAddParticipant()"
@@ -120,6 +121,9 @@ import { secretSanta } from '~/contants/copy'
 import { CREATE_PAYMENT_INTENT_URL } from '~/contants/api'
 import Index from '@/components/stripe/index.vue'
 
+const MAX_PARTICIPANTS = 50
+const MAX_NAME_LENGTH = 50
+
 export default Vue.extend({
   name: 'SecretSanta',
   components: {
@@ -138,7 +142,8 @@ export default Vue.extend({
       participants: [] as ParticipantType[],
       nameTooltipHidden: true as boolean,
       numberTooltipHidden: true as boolean,
-      clientSecret: ''
+      clientSecret: '',
+      maxNameLength: MAX_NAME_LENGTH
     }
   },
   methods: {
@@ -154,10 +159,18 @@ export default Vue.extend({
       this.numberTooltipHidden = true
     },
     validateAndAddParticipant() {
-      if (this.participant.name !== '') {
-        if (/^\d{10}$/.test(this.participant.number)) {
+      // Keep these rules in sync with projects/secretSanta/index.mjs, which
+      // rejects anything else after the customer has already paid.
+      if (this.participants.length >= MAX_PARTICIPANTS) {
+        this.alertMessage = `Secret Santa supports up to ${MAX_PARTICIPANTS} participants.`
+        this.showAlert = true
+        return
+      }
+      const name = this.participant.name.trim()
+      if (name !== '' && name.length <= MAX_NAME_LENGTH) {
+        if (/^04\d{8}$/.test(this.participant.number)) {
           this.participants.push({
-            name: this.participant.name,
+            name,
             number: this.participant.number
           })
           this.participant = { name: '', number: '' }
@@ -199,6 +212,9 @@ export default Vue.extend({
       this.$axios
         .post(CREATE_PAYMENT_INTENT_URL, { quantity: this.quantity })
         .then((response) => {
+          if (response.data.statusCode !== 200) {
+            throw new Error(response.data.body)
+          }
           const resp = JSON.parse(response.data.body)
           this.clientSecret = resp.clientSecret
           this.showCheckout = true
@@ -206,6 +222,8 @@ export default Vue.extend({
         .catch((error) => {
           // eslint-disable-next-line no-console
           console.log(error)
+          this.alertMessage = 'Oh no! We could not start the payment.'
+          this.showAlert = true
         })
     }
   }

@@ -72,6 +72,8 @@ jobs:
 
   Deploy-S3:
     needs: build
+    # Pull requests only lint and build; deploys happen on push to master.
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production 
     permissions:
@@ -105,6 +107,8 @@ jobs:
         run: aws cloudfront create-invalidation --distribution-id ${{ secrets.CLOUDFRONT_DISTRIBUTION }} --paths '/*'
       
   Deploy-Lambda:
+    needs: build
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     environment: production
     permissions:

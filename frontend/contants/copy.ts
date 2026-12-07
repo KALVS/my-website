@@ -149,7 +149,7 @@ export const secretSanta = {
     nameLabel: 'Name:',
     phoneLabem: 'Mobile Number:',
     invalidName: 'Invalid name.',
-    invalidPhone: 'Invalid phone number.',
+    invalidPhone: 'Enter an Australian mobile number, e.g. 0412345678.',
     addButton: 'Add Participant',
     submitButton: 'Submit'
   }
