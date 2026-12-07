@@ -3,7 +3,7 @@
     ref="dialog"
     class="window glass app-window"
     :class="{ active, maximized, minimized }"
-    role="dialog"
+    role="region"
     tabindex="-1"
     :aria-labelledby="titleId"
     :style="windowStyle"
@@ -31,11 +31,11 @@
         <button v-if="closable" :aria-label="controls.close" @click="close" />
       </div>
     </div>
-    <div v-show="!minimized" class="window-body">
+    <div v-show="!minimized" class="window-body has-space">
       <div class="window-content">
         <slot />
       </div>
-      <section v-if="showOkay" class="field-row window-footer">
+      <section v-if="showOkay" class="field-row window-actions">
         <button ref="okay" @click="close">
           {{ controls.okay }}
         </button>
@@ -231,11 +231,13 @@ body .window.app-window {
 }
 
 /*
- * 7.css blurs whatever is behind a glass window (backdrop-filter). That makes
+ * 7.css blurs whatever is behind a glass window (backdrop-filter, on ::after
+ * since 0.21). That makes
  * Chrome draw the text in a scrolling window body (e.g. Experience) soft, and
  * a 1.5px blur over the black matrix rain isn't visible anyway, so turn it off.
  */
-body .window.glass.app-window {
+body .window.glass.app-window,
+body .window.glass.app-window::after {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -273,7 +275,7 @@ body .window.app-window.minimized {
   max-height: none;
 }
 
-.window-footer {
+.window-actions {
   justify-content: flex-end;
   margin-top: 12px;
 }

@@ -67,78 +67,55 @@ export const summary = {
 
 export const technology = {
   title: home.links.technology,
+  columns: {
+    name: 'Technology',
+    where: 'Where used'
+  },
   tabs: [
     {
-      label: 'Languages',
-      items: [
-        'TypeScript',
-        'JavaScript',
-        'Java',
-        'Python'
+      label: 'Languages and Frontend',
+      rows: [
+        { name: 'TypeScript', where: 'Australia Post, iNSPIRETEK, LitePages' },
+        { name: 'JavaScript', where: 'Every role since 2019' },
+        { name: 'Python', where: 'OpenCV projects, scripting for pwn.college' },
+        { name: 'Java', where: 'Australia Post (Spring Boot), iNSPIRETEK backend' },
+        { name: 'React', where: 'Australia Post: MyPost dashboard, Shiperoo' },
+        { name: 'Next.js', where: 'Australia Post' },
+        { name: 'Angular', where: 'Australia Post, iNSPIRETEK' },
+        { name: 'Vue.js / Nuxt.js', where: 'LitePages, Pizza Roulette, this website' },
+        { name: 'Ionic / Capacitor', where: 'iNSPIRETEK apps, Shiperoo handheld app' },
+        { name: 'Material UI', where: 'iNSPIRETEK' },
+        { name: 'HTML, CSS, SCSS', where: 'Every frontend role' }
       ]
     },
     {
-      label: 'Frontend',
-      items: [
-        'React',
-        'Next.js',
-        'Angular',
-        'Vue.js',
-        'Nuxt.js',
-        'HTML',
-        'CSS',
-        'SCSS',
-        'Material UI',
-        'Ionic',
-        'Capacitor'
+      label: 'Backend and Cloud',
+      rows: [
+        { name: 'Node.js / Express', where: 'LitePages, Pizza Roulette' },
+        { name: 'Spring Boot', where: 'Australia Post' },
+        { name: 'REST APIs and microservices', where: 'Australia Post, iNSPIRETEK' },
+        { name: 'Serverless (AWS Lambda)', where: 'Australia Post support automation, this website' },
+        { name: 'AWS S3, EC2, ECS, SQS, KMS', where: 'Australia Post, including the AWS tenant migration' },
+        { name: 'AWS RDS and FIS', where: 'Australia Post' },
+        { name: 'AWS Fargate', where: 'iNSPIRETEK backend' }
       ]
     },
     {
-      label: 'Backend',
-      items: [
-        'Node.js',
-        'Express',
-        'REST APIs',
-        'Spring Boot',
-        'Microservices',
-        'Serverless architecture'
-      ]
-    },
-    {
-      label: 'Cloud',
-      items: [
-        'AWS Lambda',
-        'AWS S3',
-        'AWS EC2',
-        'AWS ECS',
-        'AWS Fargate',
-        'AWS SQS',
-        'AWS KMS'
-      ]
-    },
-    {
-      label: 'Practices',
-      items: [
-        'Technical design and architecture',
-        'CI/CD pipeline design',
-        'Component libraries',
-        'Micro-frontends',
-        'Responsive design',
-        'Code reviews',
-        'Production incident management',
-        'Security engineering'
-      ]
-    },
-    {
-      label: 'Tooling',
-      items: [
-        'Cypress',
-        'Jest',
-        'Postman',
-        'GitLab CI/CD',
-        'CircleCI',
-        'Vite',
-        'Unix CLI'
+      label: 'Practices and Tooling',
+      rows: [
+        { name: 'Cypress', where: 'Australia Post, day to day' },
+        { name: 'Playwright', where: 'Australia Post: migrating tests from Cypress and Selenium' },
+        { name: 'Selenium', where: 'Australia Post legacy tests' },
+        { name: 'Jest, Vite, Postman', where: 'Australia Post' },
+        { name: 'GitLab CI/CD', where: 'Australia Post' },
+        { name: 'GitHub Actions', where: 'Personal projects, including this website' },
+        { name: 'CircleCI', where: 'LitePages' },
+        { name: 'Technical design and architecture', where: 'Shiperoo frontend, LitePages' },
+        { name: 'Component libraries and micro-frontends', where: 'Australia Post' },
+        { name: 'Accessibility (WCAG 2.2 AA)', where: 'Australia Post audits' },
+        { name: 'Code reviews and mentoring', where: 'Australia Post, LitePages interns' },
+        { name: 'Production incident management', where: 'Australia Post' },
+        { name: 'Security engineering', where: 'AWS tenant migration, this website, pwn.college' }
       ]
     }
   ]
