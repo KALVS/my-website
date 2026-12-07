@@ -27,6 +27,7 @@
             <button
               type="button"
               class="remove-button"
+              :disabled="checkoutStarted"
               @click="removeParticipant(index)"
             >
               {{ secretSanta.secretSantaForm.removeButton }}
@@ -46,6 +47,7 @@
           type="text"
           name="name"
           class="form-input"
+          :disabled="checkoutStarted"
           :maxlength="maxNameLength"
           required
           aria-describedby="nameTooltipId"
@@ -67,6 +69,7 @@
             type="text"
             name="number"
             class="form-input"
+            :disabled="checkoutStarted"
             pattern="04[0-9]{8}"
             inputmode="numeric"
             required
@@ -86,13 +89,23 @@
       <button
         type="button"
         class="add-button"
+        :disabled="checkoutStarted"
         @click="validateAndAddParticipant()"
       >
         {{ secretSanta.secretSantaForm.addButton }}
       </button>
 
-      <button :disabled="submitting" @click="submit($event)">
+      <button
+        v-if="!checkoutStarted"
+        :disabled="submitting"
+        @click="submit($event)"
+      >
         {{ secretSanta.secretSantaForm.submitButton }}
+      </button>
+      <!-- the payment is for this many people, so the list is locked while
+           paying; editing drops the unpaid payment intent and starts over -->
+      <button v-else type="button" @click="clientSecret = ''">
+        {{ secretSanta.secretSantaForm.editButton }}
       </button>
 
       <div v-if="clientSecret">
@@ -148,6 +161,11 @@ export default Vue.extend({
       clientSecret: '',
       submitting: false as boolean,
       maxNameLength: MAX_NAME_LENGTH
+    }
+  },
+  computed: {
+    checkoutStarted(): boolean {
+      return this.clientSecret !== ''
     }
   },
   methods: {

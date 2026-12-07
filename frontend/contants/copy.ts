@@ -288,7 +288,8 @@ export const secretSanta = {
     invalidName: 'Invalid name.',
     invalidPhone: 'Enter an Australian mobile number, e.g. 0412345678.',
     addButton: 'Add Participant',
-    submitButton: 'Submit'
+    submitButton: 'Submit',
+    editButton: 'Edit participants'
   },
   errors: {
     tooFewParticipants:
