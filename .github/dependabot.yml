@@ -1,7 +1,7 @@
 # Dependabot version updates. Security updates are separate: enable
 # "Dependabot alerts" and "Dependabot security updates" in the repo settings and
-# Dependabot opens a PR for every vulnerable dependency, using the same rules
-# (ignore lists, grouping) as below.
+# Dependabot opens security PRs, grouped per directory (the *-security groups)
+# and using the same ignore lists as below.
 #
 # Dependabot never merges anything. Its PRs run the lint + build jobs from
 # main.yml plus dependency-review, codeql and gitleaks; deploy jobs only run on
@@ -24,7 +24,12 @@ updates:
     groups:
       # One PR per week for all minor/patch bumps instead of one per package.
       frontend-minor-patch:
+        applies-to: version-updates
         update-types: [minor, patch]
+      # All security fixes found in one Dependabot run land in a single PR.
+      frontend-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
       - dependency-name: nuxt
         update-types: ["version-update:semver-major"]
@@ -53,6 +58,10 @@ updates:
     open-pull-requests-limit: 3
     commit-message:
       prefix: "deps(lambda)"
+    groups:
+      lambda-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
       # A stripe major pins a new Stripe API version and can change response
       # shapes; secretSanta verifies PaymentIntents too. Do those by hand.
