@@ -1,114 +1,112 @@
 <template>
-  <div class="window glass transparent">
-    <div class="title-bar">
-      <div class="title-bar-text">
-        {{ secretSanta.titleBarText }}
-      </div>
-      <div class="title-bar-controls">
-        <button aria-label="Close" @click="$emit('selectedradio', false)" />
-      </div>
-    </div>
-    <div class="window-body">
-      <h4>{{ secretSanta.secretSantaForm.title }}</h4>
-      <p v-if="participants.length !== 0">
-        {{ secretSanta.secretSantaForm.participants }}
-      </p>
-      <div class="confirmedParticipantsWrapper">
-        <ul
-          v-for="(confirmed, index) in participants"
-          :key="index"
-          role="listbox"
-        >
-          <li role="option">
-            <div class="container">
-              <div class="participant-info">
-                <p><strong>Name:</strong> {{ confirmed.name }}</p>
-                <p><strong>Number:</strong> {{ confirmed.number }}</p>
-              </div>
-              <button
-                type="button"
-                class="remove-button"
-                @click="removeParticipant(index)"
-              >
-                {{ secretSanta.secretSantaForm.removeButton }}
-              </button>
+  <appWindow
+    :title="secretSanta.titleBarText"
+    width="min(640px, 95vw)"
+    :show-okay="false"
+    :close-on-escape="false"
+    v-bind="$attrs"
+    v-on="$listeners"
+    @close="$emit('selectedradio', false)"
+  >
+    <h4>{{ secretSanta.secretSantaForm.title }}</h4>
+    <p v-if="participants.length !== 0">
+      {{ secretSanta.secretSantaForm.participants }}
+    </p>
+    <div class="confirmedParticipantsWrapper">
+      <ul
+        v-for="(confirmed, index) in participants"
+        :key="index"
+        role="listbox"
+      >
+        <li role="option">
+          <div class="container">
+            <div class="participant-info">
+              <p><strong>Name:</strong> {{ confirmed.name }}</p>
+              <p><strong>Number:</strong> {{ confirmed.number }}</p>
             </div>
-          </li>
-        </ul>
-      </div>
-      <form @submit.prevent="">
-        <div class="form-group">
-          <label for="name" class="form-label">{{
-            secretSanta.secretSantaForm.nameLabel
-          }}</label>
-          <input
-            id="name"
-            v-model="participant.name"
-            type="text"
-            name="name"
-            class="form-input"
-            :maxlength="maxNameLength"
-            required
-            aria-describedby="nameTooltipId"
-            @keydown.enter="validateAndAddParticipant()"
-            @keydown="hideNameTooltip"
-          />
-          <div id="nameTooltipId" role="tooltip" :hidden="nameTooltipHidden">
-            {{ secretSanta.secretSantaForm.invalidName }}
-          </div>
-
-          <label :for="'number'" class="form-label">{{
-            secretSanta.secretSantaForm.phoneLabem
-          }}</label>
-          <div>
-            <input
-              id="number"
-              v-model="participant.number"
-              aria-describedby="toolTip"
-              type="text"
-              name="number"
-              class="form-input"
-              pattern="04[0-9]{8}"
-              inputmode="numeric"
-              required
-              @keydown.enter="validateAndAddParticipant()"
-              @keydown="hideNumberTooltip"
-            />
-            <div
-              id="numberTooltipId"
-              role="tooltip"
-              :hidden="numberTooltipHidden"
+            <button
+              type="button"
+              class="remove-button"
+              @click="removeParticipant(index)"
             >
-              {{ secretSanta.secretSantaForm.invalidPhone }}
-            </div>
+              {{ secretSanta.secretSantaForm.removeButton }}
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+    <form @submit.prevent="">
+      <div class="form-group">
+        <label for="name" class="form-label">{{
+          secretSanta.secretSantaForm.nameLabel
+        }}</label>
+        <input
+          id="name"
+          v-model="participant.name"
+          type="text"
+          name="name"
+          class="form-input"
+          :maxlength="maxNameLength"
+          required
+          aria-describedby="nameTooltipId"
+          @keydown.enter="validateAndAddParticipant()"
+          @keydown="hideNameTooltip"
+        />
+        <div id="nameTooltipId" role="tooltip" :hidden="nameTooltipHidden">
+          {{ secretSanta.secretSantaForm.invalidName }}
+        </div>
+
+        <label :for="'number'" class="form-label">{{
+          secretSanta.secretSantaForm.phoneLabem
+        }}</label>
+        <div>
+          <input
+            id="number"
+            v-model="participant.number"
+            aria-describedby="toolTip"
+            type="text"
+            name="number"
+            class="form-input"
+            pattern="04[0-9]{8}"
+            inputmode="numeric"
+            required
+            @keydown.enter="validateAndAddParticipant()"
+            @keydown="hideNumberTooltip"
+          />
+          <div
+            id="numberTooltipId"
+            role="tooltip"
+            :hidden="numberTooltipHidden"
+          >
+            {{ secretSanta.secretSantaForm.invalidPhone }}
           </div>
         </div>
+      </div>
 
-        <button
-          type="button"
-          class="add-button"
-          @click="validateAndAddParticipant()"
-        >
-          {{ secretSanta.secretSantaForm.addButton }}
-        </button>
+      <button
+        type="button"
+        class="add-button"
+        @click="validateAndAddParticipant()"
+      >
+        {{ secretSanta.secretSantaForm.addButton }}
+      </button>
 
-        <button @click="submit($event)">
-          {{ secretSanta.secretSantaForm.submitButton }}
-        </button>
+      <button @click="submit($event)">
+        {{ secretSanta.secretSantaForm.submitButton }}
+      </button>
 
-        <div v-if="clientSecret">
-          <Index
-            :quantity="quantity"
-            :client-secret="clientSecret"
-            :participants="participants"
-          />
-        </div>
-      </form>
-    </div>
+      <div v-if="clientSecret">
+        <Index
+          :quantity="quantity"
+          :client-secret="clientSecret"
+          :participants="participants"
+        />
+      </div>
+    </form>
     <div v-if="showAlert">
       <Alert :alert="{ alertMessage: alertMessage }" @close="handleClose" />
     </div>
-  </div>
+  </appWindow>
 </template>
 
 <script lang="ts">
@@ -116,6 +114,7 @@ import Vue from 'vue'
 // eslint-disable-next-line import/default
 import $axios from '@nuxtjs/axios'
 import { ParticipantType } from '../../contants/types'
+import AppWindow from '../appWindow.vue'
 import Alert from './alert.vue'
 import { secretSanta } from '~/contants/copy'
 import { CREATE_PAYMENT_INTENT_URL } from '~/contants/api'
@@ -127,6 +126,7 @@ const MAX_NAME_LENGTH = 50
 export default Vue.extend({
   name: 'SecretSanta',
   components: {
+    AppWindow,
     Index,
     Alert
   },

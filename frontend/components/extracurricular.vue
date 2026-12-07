@@ -1,27 +1,33 @@
 <template>
-  <div class="window glass transparent" style="width 60%">
-    <div class="title-bar">
-      <div class="title-bar-text">
-        {{ extracurricular.title }}
-      </div>
-      <div class="title-bar-controls">
-        <button aria-label="Close" @click="$emit('selectedradio', false)" />
-      </div>
-    </div>
-    <div class="window-body">
-      <span v-for="(exc, index) in extracurricular.content" :key="index">
-        <h5>{{ exc.heading }}</h5>
+  <appWindow
+    :title="extracurricular.title"
+    v-bind="$attrs"
+    v-on="$listeners"
+    @close="$emit('selectedradio', false)"
+  >
+    <section v-for="(exc, index) in extracurricular.content" :key="index" class="entry">
+      <h5 class="heading">
+        {{ exc.heading }}
+      </h5>
+      <p class="text">
         {{ exc.text }}
-      </span>
-    </div>
-  </div>
+      </p>
+      <p v-if="exc.link && exc.link.url" class="text">
+        <a :href="exc.link.url" target="_blank" rel="noopener noreferrer">{{
+          exc.link.text
+        }}</a>
+      </p>
+    </section>
+  </appWindow>
 </template>
 
 <script lang="ts">
+import AppWindow from './appWindow.vue'
 import { extracurricular } from '~/contants/copy'
 
 export default {
   name: 'ExtracurricularComponent',
+  components: { AppWindow },
   data() {
     return {
       extracurricular
@@ -31,17 +37,16 @@ export default {
 </script>
 
 <style scoped>
-.transparent::before,
-.transparent > .title-bar {
-  background-color: transparent;
+.entry + .entry {
+  margin-top: 12px;
 }
 
-.window {
-  position: absolute;
-  left: 50%;
-  top: 30%;
-  transform: translate(-50%, -50%);
-  width: 80vw;
-  max-height: 600px;
+.heading {
+  font-size: 13px;
+  margin: 0 0 2px;
+}
+
+.text {
+  margin: 4px 0 0;
 }
 </style>
