@@ -91,7 +91,7 @@
         {{ secretSanta.secretSantaForm.addButton }}
       </button>
 
-      <button @click="submit($event)">
+      <button :disabled="submitting" @click="submit($event)">
         {{ secretSanta.secretSantaForm.submitButton }}
       </button>
 
@@ -146,6 +146,7 @@ export default Vue.extend({
       nameTooltipHidden: true as boolean,
       numberTooltipHidden: true as boolean,
       clientSecret: '',
+      submitting: false as boolean,
       maxNameLength: MAX_NAME_LENGTH
     }
   },
@@ -211,6 +212,10 @@ export default Vue.extend({
       this.createPaymentIntent()
     },
     createPaymentIntent() {
+      if (this.submitting) {
+        return
+      }
+      this.submitting = true
       this.$axios
         .post(CREATE_PAYMENT_INTENT_URL, { quantity: this.quantity })
         .then((response) => {
@@ -226,6 +231,9 @@ export default Vue.extend({
           console.log(error)
           this.alertMessage = 'Oh no! We could not start the payment.'
           this.showAlert = true
+        })
+        .finally(() => {
+          this.submitting = false
         })
     }
   }

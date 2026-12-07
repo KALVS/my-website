@@ -10,7 +10,12 @@
         {{ cardError }}
       </div>
 
-      <button id="submit" class="pay-button" @click="handleSubmit($event)">
+      <button
+        id="submit"
+        class="pay-button"
+        :disabled="paying || paid"
+        @click="handleSubmit($event)"
+      >
         {{ stripeCopy.submitButton }}
       </button>
     </form>
@@ -62,6 +67,9 @@ export default Vue.extend({
       showAlert: false,
       alertMessage: '' as string,
       cardError: '' as string,
+      // a second click while a payment is in flight could charge twice
+      paying: false as boolean,
+      paid: false as boolean,
       options: {
         appearance: {
           theme: 'stripe'
@@ -97,6 +105,10 @@ export default Vue.extend({
     },
     handleSubmit(e) {
       e.preventDefault()
+      if (this.paying || this.paid) {
+        return
+      }
+      this.paying = true
       this.cardError = ''
 
       const cardElement: StripeCardElement = this.stripe.elements.getElement(
@@ -115,6 +127,7 @@ export default Vue.extend({
             this.cardError =
               result.error.message || stripeCopy.paymentFailed
           } else if (result.paymentIntent.status === 'succeeded') {
+            this.paid = true
             // Show a success message to your customer
 
             // The Lambda re-checks this PaymentIntent with Stripe before
@@ -137,6 +150,12 @@ export default Vue.extend({
                 this.showAlert = true
               })
           }
+        })
+        .catch(() => {
+          this.cardError = stripeCopy.paymentFailed
+        })
+        .finally(() => {
+          this.paying = false
         })
     }
   }
