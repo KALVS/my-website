@@ -18,30 +18,25 @@
     <p v-if="participants.length !== 0">
       {{ secretSanta.secretSantaForm.participants }}
     </p>
-    <div class="confirmedParticipantsWrapper">
-      <ul
+    <!-- one compact row per person, so a big group still fits on screen -->
+    <ul v-if="participants.length !== 0" class="participant-list">
+      <li
         v-for="(confirmed, index) in participants"
-        :key="index"
-        role="listbox"
+        :key="confirmed.number"
+        class="participant"
       >
-        <li role="option">
-          <div class="container">
-            <div class="participant-info">
-              <p><strong>Name:</strong> {{ confirmed.name }}</p>
-              <p><strong>Number:</strong> {{ confirmed.number }}</p>
-            </div>
-            <button
-              type="button"
-              class="remove-button"
-              :disabled="checkoutStarted"
-              @click="removeParticipant(index)"
-            >
-              {{ secretSanta.secretSantaForm.removeButton }}
-            </button>
-          </div>
-        </li>
-      </ul>
-    </div>
+        <span class="participant-name">{{ confirmed.name }}</span>
+        <span class="participant-number">{{ confirmed.number }}</span>
+        <button
+          type="button"
+          class="remove-button"
+          :disabled="checkoutStarted"
+          @click="removeParticipant(index)"
+        >
+          {{ secretSanta.secretSantaForm.removeButton }}
+        </button>
+      </li>
+    </ul>
     <form @submit.prevent="">
       <div class="form-group">
         <label for="name" class="form-label">{{
@@ -329,29 +324,44 @@ h2 {
   border-radius: 2px;
   height: 26px;
 }
-.confirmedParticipantsWrapper {
-  margin-bottom: 8px;
-  margin-top: 8px;
+/* a Windows 7 list view: white, thin border, light rows */
+.participant-list {
+  list-style: none;
+  margin: 8px 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid #d5d5d5;
 }
 
-.container {
+.participant {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  gap: 12px;
+  padding: 2px 4px 2px 8px;
 }
 
-.participant-info {
-  display: flex;
-  gap: 10px;
+.participant + .participant {
+  border-top: 1px solid #f0f0f0;
 }
 
-.participant-info p {
-  width: 90px;
+.participant:hover {
+  background: #e5f3fb;
+}
+
+.participant-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.participant-number {
+  color: #555;
+  font-variant-numeric: tabular-nums;
 }
 
 .remove-button {
-  margin-right: 24px;
   flex-shrink: 0;
 }
 

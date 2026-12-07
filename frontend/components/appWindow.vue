@@ -91,6 +91,7 @@ export default Vue.extend({
       top: null as number | null,
       minimized: false,
       maximized: false,
+      resizeObserver: null as ResizeObserver | null,
       drag: null as null | {
         pointerX: number
         pointerY: number
@@ -132,10 +133,19 @@ export default Vue.extend({
     this.top = Math.round(rect.top)
     this.$nextTick(this.keepOnScreen)
     window.addEventListener('resize', this.keepOnScreen)
+    // content can grow after opening (e.g. people added to a form), which
+    // would push the bottom of the window off screen
+    if (typeof ResizeObserver !== 'undefined') {
+      this.resizeObserver = new ResizeObserver(() => this.keepOnScreen())
+      this.resizeObserver.observe(this.$el)
+    }
   },
   beforeDestroy() {
     this.stopDrag()
     window.removeEventListener('resize', this.keepOnScreen)
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect()
+    }
   },
   methods: {
     close() {
