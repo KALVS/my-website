@@ -14,10 +14,10 @@ jobs:
 
     steps: 
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Setups Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: '16'
           cache: npm
@@ -34,10 +34,10 @@ jobs:
 
     steps: 
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       
       - name: Setups Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: '16'
           cache: npm
@@ -55,10 +55,10 @@ jobs:
 
     steps: 
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       
       - name: Setups Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: '16'
           cache: npm
@@ -84,17 +84,17 @@ jobs:
       contents: read
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
       
       - name: Setups Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v7
         with:
           node-version: '16'
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{secrets.ROLE_TO_ASSUME}}
           aws-region: us-east-2
@@ -123,7 +123,7 @@ jobs:
       LAMBDA_RUNTIME: nodejs26.x
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Zip Stripe payment intent
         run: |
@@ -139,7 +139,7 @@ jobs:
           cd ..
 
       - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v2
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: ${{secrets.ROLE_TO_ASSUME}}
           aws-region: ap-southeast-2
