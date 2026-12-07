@@ -1,3 +1,33 @@
+/*
+ * 7.css 0.21 dropped some base styles that 0.4 had and this site relies on:
+ * heading sizes and the flex layout of .field-row (which right-aligns the
+ * "Email me" and OK buttons). Values copied from 7.css 0.4.1.
+ */
+h1 {
+    font-size: 5rem;
+}
+
+h2 {
+    font-size: 2.5rem;
+}
+
+h3 {
+    font-size: 2rem;
+}
+
+h4 {
+    font-size: 1.5rem;
+}
+
+.field-row {
+    display: flex;
+    align-items: center;
+}
+
+.field-row > * + * {
+    margin-left: 6px;
+}
+
 .transparent::before,
 .transparent > .title-bar {
     background-color: transparent;
