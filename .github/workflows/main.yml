@@ -110,10 +110,13 @@ jobs:
     permissions:
       id-token: write
       contents: read
+    env:
+      # Change this to move both Lambdas to a new Node.js runtime on deploy.
+      LAMBDA_RUNTIME: nodejs26.x
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
-      
+
       - name: Zip Stripe payment intent
         run: |
           cd projects/createPaymentIntent
@@ -146,5 +149,19 @@ jobs:
           aws lambda update-function-code \
           --function-name secretSanta \
           --zip-file fileb://secretSanta.zip
-      
+
+      # Keeps both Lambdas on LAMBDA_RUNTIME (set at the top of this job).
+      # Wait for each code upload to finish first: Lambda rejects a config
+      # change while an update is in progress. Only the runtime is set here;
+      # --environment would replace all env vars, so those stay in the console.
+      - name: Set Lambda runtimes
+        run: |
+          for fn in createPaymentIntent secretSanta; do
+            aws lambda wait function-updated --function-name "$fn"
+            aws lambda update-function-configuration \
+              --function-name "$fn" \
+              --runtime "$LAMBDA_RUNTIME" > /dev/null
+            aws lambda wait function-updated --function-name "$fn"
+          done
+
 
