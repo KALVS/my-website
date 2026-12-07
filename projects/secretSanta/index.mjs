@@ -14,7 +14,8 @@ const snsClient = new SNSClient({ region: REGION })
 // Stripe payment before any SMS is sent.
 const STRIPE_SKEY = process.env.STRIPE_SKEY
 const PRICE_PER_PARTICIPANT = 100 // cents, must match createPaymentIntent
-const MIN_PARTICIPANTS = 1
+// fewer than 3 and someone draws themselves or can work out who has them
+const MIN_PARTICIPANTS = 3
 const MAX_PARTICIPANTS = 50
 const MAX_NAME_LENGTH = 50
 const AU_MOBILE = /^04\d{8}$/

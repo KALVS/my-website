@@ -120,6 +120,9 @@ import { secretSanta } from '~/contants/copy'
 import { CREATE_PAYMENT_INTENT_URL } from '~/contants/api'
 import Index from '@/components/stripe/index.vue'
 
+// a draw needs at least 3 people, or someone gets themselves (1) or can
+// work out who has them (2); keep in sync with both Lambdas
+const MIN_PARTICIPANTS = 3
 const MAX_PARTICIPANTS = 50
 const MAX_NAME_LENGTH = 50
 
@@ -192,9 +195,8 @@ export default Vue.extend({
     },
     submit(event) {
       event.preventDefault()
-      if (this.participants.length === 0) {
-        this.alertMessage =
-          'You have not submitted any participants, you should add one (probably more) to use this service'
+      if (this.participants.length < MIN_PARTICIPANTS) {
+        this.alertMessage = secretSanta.errors.tooFewParticipants
         this.showAlert = true
         return
       } else if (

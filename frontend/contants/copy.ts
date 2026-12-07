@@ -288,6 +288,10 @@ export const secretSanta = {
     invalidPhone: 'Enter an Australian mobile number, e.g. 0412345678.',
     addButton: 'Add Participant',
     submitButton: 'Submit'
+  },
+  errors: {
+    tooFewParticipants:
+      'Secret Santa needs at least 3 participants, so nobody draws themselves or can guess who has them.'
   }
 }
 

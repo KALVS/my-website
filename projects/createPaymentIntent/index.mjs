@@ -1,7 +1,8 @@
 import { Stripe } from 'stripe'
 const stripe = new Stripe(process.env.STRIPE_SKEY)
 
-const MIN_PARTICIPANTS = 1
+// fewer than 3 and someone draws themselves or can work out who has them
+const MIN_PARTICIPANTS = 3
 const MAX_PARTICIPANTS = 50
 
 export const handler = async (event, context) => {
