@@ -79,6 +79,28 @@ const claimPayment = async (paymentIntentId, participantCount) => {
   return true
 }
 
+// Gives a claimed payment back when no message was delivered, so the
+// customer can retry with the payment they already made.
+const releasePayment = (paymentIntentId) =>
+  stripeRequest(`payment_intents/${paymentIntentId}`, {
+    'metadata[sms_sent]': 'false'
+  })
+
+const SEND_ATTEMPTS = 2
+
+// Sends one SMS, retrying once on a transient failure.
+const sendWithRetry = async (message) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await snsClient.send(new PublishCommand(message))
+    } catch (error) {
+      if (attempt >= SEND_ATTEMPTS) {
+        throw error
+      }
+    }
+  }
+}
+
 const generateSecretSantaPairs = (participants) => {
   const shuffledParticipants = shuffleArray(participants)
 
@@ -120,6 +142,21 @@ export const handler = async (event) => {
     return jsonResponse(400, { success: false, error: 'Invalid participants' })
   }
 
+  // Set up SMS before claiming the payment, so a setup failure doesn't
+  // use up a payment without sending anything.
+  try {
+    await snsClient.send(
+      new SetSMSAttributesCommand({
+        attributes: {
+          DefaultSMSType: 'Transactional' /* highest reliability */
+        }
+      })
+    )
+  } catch (error) {
+    console.log('Error setting up SMS:', error)
+    return jsonResponse(500, { success: false, retryable: true, error: 'Could not set up SMS' })
+  }
+
   try {
     if (!(await claimPayment(paymentIntentId, participants.length))) {
       return jsonResponse(402, { success: false, error: 'Payment not valid' })
@@ -130,27 +167,28 @@ export const handler = async (event) => {
   }
 
   const secretSantaPairs = generateSecretSantaPairs(participants)
-
   const messages = generateMessages(secretSantaPairs)
 
-  const params = {
-    attributes: {
-      /* required */
-      DefaultSMSType: 'Transactional' /* highest reliability */
-      //'DefaultSMSType': 'Promotional' /* lowest cost */
+  // Send every message even if some fail, so one bad number doesn't stop
+  // everyone after it. Only santa names are reported, never who has whom.
+  const results = await Promise.allSettled(messages.map(sendWithRetry))
+  const failed = []
+  results.forEach((result, index) => {
+    if (result.status === 'rejected') {
+      console.log('Error sending SMS:', result.reason)
+      failed.push(secretSantaPairs[index].santa)
     }
-  }
-  await snsClient.send(new SetSMSAttributesCommand(params))
-  try {
-    for (const message of messages) {
-      const data = await snsClient.send(new PublishCommand(message))
-      console.log('SMS sent successfully:', data)
+  })
+
+  if (failed.length === messages.length) {
+    try {
+      await releasePayment(paymentIntentId)
+    } catch (error) {
+      console.log('Error releasing payment:', error)
+      return jsonResponse(500, { success: false, error: 'No messages were sent' })
     }
-
-    return jsonResponse(200, { success: true })
-  } catch (error) {
-    console.log('Error sending SMS:', error)
-
-    return jsonResponse(500, { success: false, error: error.message })
+    return jsonResponse(502, { success: false, retryable: true, error: 'No messages were sent' })
   }
+
+  return jsonResponse(200, { success: true, failed })
 }

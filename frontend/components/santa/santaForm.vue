@@ -194,16 +194,21 @@ export default Vue.extend({
       this.showAlert = false
     },
     // start a fresh draw in place, rather than reloading the whole site
-    onSent() {
-      this.alertMessage = secretSanta.results.sent
+    onSent(failed: string[]) {
+      this.alertMessage =
+        failed.length === 0
+          ? secretSanta.results.sent
+          : `${secretSanta.results.partlySent} ${failed.join(', ')}`
       this.showAlert = true
       this.participants = []
       this.participant = { name: '', number: '' }
       this.clientSecret = ''
       this.updateQuanity()
     },
-    onSendFailed() {
-      this.alertMessage = secretSanta.results.failed
+    onSendFailed(canRetry: boolean) {
+      this.alertMessage = canRetry
+        ? secretSanta.results.failedRetry
+        : secretSanta.results.failed
       this.showAlert = true
     },
     hideNameTooltip() {

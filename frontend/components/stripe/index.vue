@@ -18,6 +18,16 @@
       >
         {{ stripeCopy.submitButton }}
       </button>
+      <!-- nothing was delivered and the Lambda gave the payment back -->
+      <button
+        v-if="canRetry"
+        type="button"
+        class="pay-button"
+        :disabled="sending"
+        @click="sendMessages()"
+      >
+        {{ stripeCopy.retryButton }}
+      </button>
     </form>
   </div>
 </template>
@@ -60,6 +70,9 @@ export default Vue.extend({
       // a second click while a payment is in flight could charge twice
       paying: false as boolean,
       paid: false as boolean,
+      paymentIntentId: '' as string,
+      sending: false as boolean,
+      canRetry: false as boolean,
       options: {
         appearance: {
           theme: 'stripe'
@@ -89,6 +102,32 @@ export default Vue.extend({
         })
       }
     },
+    // The Lambda re-checks the PaymentIntent with Stripe before sending any
+    // SMS, so the request cannot be replayed for free.
+    sendMessages() {
+      this.sending = true
+      this.canRetry = false
+      this.$axios
+        .post(SECRET_SANTA_URL, {
+          participants: this.participants,
+          paymentIntentId: this.paymentIntentId
+        })
+        .then((response) => {
+          const body = JSON.parse(response.data.body || '{}')
+          if (response.data.statusCode !== 200) {
+            this.canRetry = body.retryable === true
+            throw new Error(body.error)
+          }
+          // the form shows the result (and who missed out) and resets itself
+          this.$emit('sent', body.failed || [])
+        })
+        .catch(() => {
+          this.$emit('send-failed', this.canRetry)
+        })
+        .finally(() => {
+          this.sending = false
+        })
+    },
     handleSubmit(e) {
       e.preventDefault()
       if (this.paying || this.paid) {
@@ -114,25 +153,8 @@ export default Vue.extend({
               result.error.message || stripeCopy.paymentFailed
           } else if (result.paymentIntent.status === 'succeeded') {
             this.paid = true
-            // Show a success message to your customer
-
-            // The Lambda re-checks this PaymentIntent with Stripe before
-            // sending any SMS, so the request cannot be replayed for free.
-            this.$axios
-              .post(SECRET_SANTA_URL, {
-                participants: this.participants,
-                paymentIntentId: result.paymentIntent.id
-              })
-              .then((response) => {
-                if (response.data.statusCode !== 200) {
-                  throw new Error(response.data.body)
-                }
-                // the form shows the result and resets itself
-                this.$emit('sent')
-              })
-              .catch((_error) => {
-                this.$emit('send-failed')
-              })
+            this.paymentIntentId = result.paymentIntent.id
+            this.sendMessages()
           }
         })
         .catch(() => {

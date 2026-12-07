@@ -273,7 +273,8 @@ export const extracurricular = {
 
 export const stripe = {
   submitButton: 'Pay Now',
-  paymentFailed: 'The payment did not go through. Check your card details and try again.'
+  paymentFailed: 'The payment did not go through. Check your card details and try again.',
+  retryButton: 'Try sending again'
 }
 
 export const secretSanta = {
@@ -300,7 +301,11 @@ export const secretSanta = {
   },
   results: {
     sent: 'Success! Everyone should receive their text message shortly.',
-    failed: 'Oh no! Something went wrong sending the text messages.'
+    partlySent:
+      "Sent! Some texts couldn't be delivered, so these people don't know who they're buying for. Check their numbers and run a new draw if needed:",
+    failed: 'Oh no! Something went wrong sending the text messages.',
+    failedRetry:
+      'No text messages could be sent, and your payment has not been used. Press Try sending again.'
   },
   errors: {
     tooFewParticipants:
