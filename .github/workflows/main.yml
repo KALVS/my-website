@@ -70,6 +70,9 @@ jobs:
           npm install
           npm run build
 
+      - name: Check bundle for secrets
+        run: .github/scripts/check-bundle-secrets.sh frontend/dist
+
   Deploy-S3:
     needs: build
     # Pull requests only lint and build; deploys happen on push to master.
@@ -101,6 +104,7 @@ jobs:
           cd frontend
           npm install
           npm run build
+          ../.github/scripts/check-bundle-secrets.sh dist
           aws s3 sync ./dist s3://${{secrets.S3_BUCKET}} --delete
 
       - name: Invalidate CloudFront

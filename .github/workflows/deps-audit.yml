@@ -1,0 +1,169 @@
+name: Deps audit (Claude)
+
+# Monthly: Claude Code runs the deps-audit skill (.claude/skills/deps-audit),
+# a separate job re-verifies its patch, and the last job opens a DRAFT PR.
+#
+# Safety:
+# - Claude and every `npm install` run with a read-only GITHUB_TOKEN and no
+#   AWS credentials / production environment.
+# - Only the final job can write, and it runs no npm code: it applies the
+#   already-verified patch, pushes a claude/deps-audit-* branch and opens a PR.
+# - Patches touching anything outside frontend/ and projects/ are rejected.
+# - Nothing merges automatically. PRs opened with GITHUB_TOKEN don't trigger
+#   other workflows: close and reopen the PR yourself to run main.yml and
+#   security.yml before merging.
+on:
+  schedule:
+    - cron: "0 20 1 * *" # 1st of each month, 20:00 UTC (morning of the 2nd, AEST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deps-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      changed: ${{ steps.patch.outputs.changed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Same Node as CI; npm 9 keeps frontend/package-lock.json at v3.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "16"
+      - run: npm install -g npm@9
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Read-only token (job permissions above) instead of the Claude app's.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          prompt: |
+            Read .claude/skills/deps-audit/SKILL.md and follow it in CI mode.
+            CI mode: do not commit, branch, push or call gh. Leave changes in the
+            working tree and write the PR body to .deps-audit/PR_BODY.md. If there
+            is nothing worth changing, write no files.
+          claude_args: |
+            --model claude-sonnet-5-5
+            --max-turns 80
+            --permission-mode acceptEdits
+            --allowedTools "Read,Edit,Write,Glob,Grep,Bash(npm audit:*),Bash(npm outdated:*),Bash(npm ls:*),Bash(npm view:*),Bash(npm explain:*),Bash(npm install:*),Bash(npm uninstall:*),Bash(npm ci),Bash(npm run lint),Bash(npm run lintFix),Bash(npm run build),Bash(node --check:*),Bash(../.github/scripts/check-bundle-secrets.sh:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git checkout -- :*),Bash(cat:*),Bash(ls:*),Bash(grep:*),Bash(cd:*)"
+            --disallowedTools "Bash(aws:*),Bash(npm run deploy:*),Bash(git push:*),Bash(git commit:*),Bash(gh:*),Bash(curl:*),Bash(wget:*)"
+
+      - name: Collect patch
+        id: patch
+        run: |
+          git add -A -- frontend projects
+          git diff --cached --binary -- frontend projects > deps-audit.patch
+          if [ -s deps-audit.patch ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            mkdir -p .deps-audit
+            [ -s .deps-audit/PR_BODY.md ] || echo "Automated dependency audit. Claude wrote no PR body; review the diff." > .deps-audit/PR_BODY.md
+            mv deps-audit.patch .deps-audit/
+            git diff --cached --stat
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "No dependency changes." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - if: steps.patch.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: deps-audit
+          path: |
+            .deps-audit/deps-audit.patch
+            .deps-audit/PR_BODY.md
+          include-hidden-files: true
+          retention-days: 7
+
+  # Independent re-check of Claude's patch, still read-only.
+  verify:
+    needs: audit
+    if: needs.audit.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: deps-audit
+          path: ${{ runner.temp }}/deps-audit
+
+      - name: Check patch only touches allowed paths
+        run: |
+          files=$(git apply --numstat "$RUNNER_TEMP/deps-audit/deps-audit.patch" | cut -f3)
+          echo "$files"
+          bad=$(echo "$files" | grep -vE '^(frontend|projects)/' || true)
+          bad="$bad$(echo "$files" | grep -E '(^|/)(node_modules|\.nuxt|dist)/|\.env' || true)"
+          if [ -n "$bad" ]; then echo "::error::patch touches disallowed paths:"; echo "$bad"; exit 1; fi
+
+      - run: git apply --index "$RUNNER_TEMP/deps-audit/deps-audit.patch"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "16"
+
+      - name: Frontend lint + build + bundle secret check
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          ../.github/scripts/check-bundle-secrets.sh dist
+
+      - name: Lambda install + syntax check
+        run: |
+          (cd projects/createPaymentIntent && npm install --no-audit --no-fund)
+          for f in projects/*/index.mjs; do node --check "$f"; done
+
+  open-pr:
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: deps-audit
+          path: ${{ runner.temp }}/deps-audit
+
+      - name: Push branch and open draft PR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          branch="claude/deps-audit-$(date -u +%Y%m%d)-${{ github.run_id }}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git apply --index "$RUNNER_TEMP/deps-audit/deps-audit.patch"
+          git commit -m "deps: automated dependency/security audit" \
+                     -m "Generated by the deps-audit workflow (Claude Code) run ${{ github.run_id }}."
+          git push origin "$branch"
+          {
+            cat "$RUNNER_TEMP/deps-audit/PR_BODY.md"
+            echo
+            echo "---"
+            echo "Opened by [deps-audit run](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Lint, build and the bundle secret check passed in that run."
+            echo "**Review before merging: merging deploys to production.** Close and reopen this PR to trigger CI and security checks (PRs opened by GITHUB_TOKEN don't trigger them), then mark it ready."
+            echo
+            echo "🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+          } > "$RUNNER_TEMP/body.md"
+          gh pr create --draft --base master --head "$branch" \
+            --title "deps: automated dependency/security audit ($(date -u +%Y-%m-%d))" \
+            --body-file "$RUNNER_TEMP/body.md"
