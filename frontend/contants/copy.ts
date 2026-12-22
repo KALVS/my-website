@@ -273,43 +273,91 @@ export const extracurricular = {
 
 export const stripe = {
   submitButton: 'Pay Now',
-  paymentFailed: 'The payment did not go through. Check your card details and try again.',
-  retryButton: 'Try sending again'
+  payingButton: 'Paying...',
+  paymentFailed: 'The payment did not go through. Check your card details and try again.'
 }
 
 export const secretSanta = {
   titleBarText: home.fun.secretSanta,
-  closeAriaLabel: 'Close',
-  secretSantaForm: {
-    title: 'Secret Santa Form',
-    participants: 'Participants:',
-    removeButton: 'Remove',
-    nameLabel: 'Name:',
-    phoneLabem: 'Mobile Number:',
-    invalidName: 'Invalid name.',
-    invalidPhone: 'Enter an Australian mobile number, e.g. 0412345678.',
-    duplicateName:
-      'That name is already on the list. Add a surname or initial so people can tell them apart.',
-    duplicateNumber: 'That number is already on the list.',
-    addButton: 'Add Participant',
-    submitButton: 'Submit',
-    editButton: 'Edit participants'
+  tagline: 'Secret Santa as a Service',
+  stepLabel: 'Step',
+  stepOf: 'of',
+  buttons: {
+    back: 'Back',
+    next: 'Next',
+    preparing: 'Preparing...',
+    cancel: 'Cancel',
+    retry: 'Try sending again',
+    startAnother: 'Start another draw',
+    close: 'Close'
   },
-  price: {
-    perParticipant: '$1 AUD per participant, paid once by the organiser.',
-    total: 'Total:'
-  },
-  results: {
-    sent: 'Success! Everyone should receive their text message shortly.',
-    partlySent:
-      "Sent! Some texts couldn't be delivered, so these people don't know who they're buying for. Check their numbers and run a new draw if needed:",
-    failed: 'Oh no! Something went wrong sending the text messages.',
-    failedRetry:
-      'No text messages could be sent, and your payment has not been used. Press Try sending again.'
+  steps: {
+    elves: {
+      instruction: 'Who is joining the gift exchange?',
+      hint: 'Add every elf taking part. You need at least 3, and each gets a text with who they are buying for.',
+      empty: 'No elves yet. Add the first one below.',
+      count: 'elves',
+      nameLabel: 'Name',
+      numberLabel: 'Mobile number',
+      numberPlaceholder: '0412 345 678',
+      addButton: 'Add elf',
+      removeButton: 'Remove',
+      invalidName: 'Enter a name.',
+      invalidPhone: 'Enter an Australian mobile number, e.g. 0412 345 678.',
+      duplicateName:
+        'That name is already on the list. Add a surname or initial so people can tell them apart.',
+      duplicateNumber: 'That number is already on the list.',
+      tooMany: 'SecretSantaaaS supports up to 50 elves.'
+    },
+    details: {
+      instruction: 'Add the party details',
+      hint: 'All optional. Anything you add goes into every elf\'s text message.',
+      groupLabel: 'Group name',
+      groupPlaceholder: 'e.g. Holm family Christmas',
+      budgetLabel: 'Gift budget',
+      budgetPlaceholder: '30',
+      invalidBudget: 'Enter whole dollars, e.g. 30.',
+      dateLabel: 'Gift exchange date'
+    },
+    review: {
+      instruction: 'Check everything and pay',
+      hint: '$1 AUD per elf, paid once by the organiser. The draw happens after payment, so nobody (not even you) sees who has whom.',
+      elves: 'Elves',
+      details: 'Party details',
+      none: 'None',
+      budget: 'budget',
+      total: 'Total',
+      pay: 'Pay'
+    },
+    dispatch: {
+      instruction: 'Dispatching digital reindeer',
+      hint: 'Every elf is being sent their assignment by SMS.',
+      sceneLabel: 'A reindeer team pulling a sleigh across the night sky',
+      progressLabel: 'Sending text messages',
+      sending: {
+        title: 'Reindeer in flight...',
+        text: 'Hold tight while every elf gets their text.'
+      },
+      sent: {
+        title: 'Sleigh dispatched!',
+        text: 'Every elf has been sent their assignment. Happy gifting!'
+      },
+      partial: {
+        title: 'Most of the sleigh landed',
+        text: "These elves' texts couldn't be delivered, so they don't know who they're buying for. Check their numbers and run a new draw if needed:"
+      },
+      failed: {
+        title: 'The reindeer got lost',
+        text: 'Something went wrong sending the text messages. Nothing more can be sent for this payment, so get in touch if your elves did not hear back.'
+      },
+      failedRetry: {
+        title: 'The reindeer could not take off',
+        text: 'No text messages were sent, and your payment has not been used. Press Try sending again.'
+      }
+    }
   },
   errors: {
-    tooFewParticipants:
-      'Secret Santa needs at least 3 participants, so nobody draws themselves or can guess who has them.'
+    paymentSetup: 'Oh no! We could not start the payment. Please try again.'
   }
 }
 

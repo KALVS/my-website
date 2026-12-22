@@ -19,6 +19,9 @@ const MIN_PARTICIPANTS = 3
 const MAX_PARTICIPANTS = 50
 const MAX_NAME_LENGTH = 50
 const AU_MOBILE = /^04\d{8}$/
+// optional party details, all plain text that goes into the SMS
+const MAX_DETAIL_LENGTH = 40
+const BUDGET = /^\d{1,4}$/
 
 const jsonResponse = (statusCode, body) => ({
   statusCode,
@@ -42,6 +45,31 @@ const isValidParticipants = (participants) =>
       typeof p.number === 'string' &&
       AU_MOBILE.test(p.number)
   )
+
+// Returns the cleaned details, or null if anything is invalid. Missing
+// fields are fine; control characters (e.g. newlines) are not.
+const cleanDetails = (details) => {
+  if (details === undefined || details === null) {
+    return {}
+  }
+  if (typeof details !== 'object') {
+    return null
+  }
+  const text = (value) =>
+    value === undefined ||
+    (typeof value === 'string' &&
+      value.length <= MAX_DETAIL_LENGTH &&
+      !/[\u0000-\u001f\u007f]/.test(value))
+  const { groupName, budget, date } = details
+  if (!text(groupName) || !text(date) || !(budget === undefined || BUDGET.test(budget))) {
+    return null
+  }
+  return {
+    groupName: groupName?.trim() || undefined,
+    budget,
+    date: date?.trim() || undefined
+  }
+}
 
 const stripeRequest = async (path, form) => {
   const res = await fetch(`https://api.stripe.com/v1/${path}`, {
@@ -126,13 +154,14 @@ function shuffleArray(array) {
   return shuffled
 }
 
-const generateMessages = (secretSantaPairs) => {
-  return secretSantaPairs.map((pair) => {
-    return {
-      Message: `Hello ${pair.santa}. You are assigned as the Secret Santa for ${pair.recipient}. Happy gifting!`,
-      PhoneNumber: pair.santaNumber
-    }
-  })
+const generateMessages = (secretSantaPairs, details) => {
+  const group = details.groupName ? `${details.groupName}: ` : ''
+  const budget = details.budget ? ` Budget: $${details.budget}.` : ''
+  const date = details.date ? ` Gift exchange: ${details.date}.` : ''
+  return secretSantaPairs.map((pair) => ({
+    Message: `${group}Hi ${pair.santa}! You are the Secret Santa for ${pair.recipient}.${budget}${date} Happy gifting! - SecretSantaaaS`,
+    PhoneNumber: pair.santaNumber
+  }))
 }
 
 export const handler = async (event) => {
@@ -140,6 +169,10 @@ export const handler = async (event) => {
 
   if (!isValidParticipants(participants)) {
     return jsonResponse(400, { success: false, error: 'Invalid participants' })
+  }
+  const details = cleanDetails(event.details)
+  if (!details) {
+    return jsonResponse(400, { success: false, error: 'Invalid party details' })
   }
 
   // Set up SMS before claiming the payment, so a setup failure doesn't
@@ -167,7 +200,7 @@ export const handler = async (event) => {
   }
 
   const secretSantaPairs = generateSecretSantaPairs(participants)
-  const messages = generateMessages(secretSantaPairs)
+  const messages = generateMessages(secretSantaPairs, details)
 
   // Send every message even if some fail, so one bad number doesn't stop
   // everyone after it. Only santa names are reported, never who has whom.
